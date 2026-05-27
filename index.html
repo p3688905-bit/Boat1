@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>刻舟求劍思辨小學堂 - 移動端 UI</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        cream: {
+                            50: '#FAF8F2',
+                            100: '#F4ECD8',
+                            200: '#E7D5AA',
+                            300: '#D5BD8D',
+                        },
+                        wood: {
+                            50: '#FDFBF7',
+                            100: '#F7EFE0',
+                            600: '#8C6D46',
+                            700: '#735630',
+                            800: '#5C4321',
+                        },
+                        riverBlue: {
+                            50: '#F0F7FD',
+                            100: '#E1EFFB',
+                            200: '#BCDDF7',
+                            500: '#3A8ECE',
+                            600: '#2A75B0',
+                            700: '#1E5A8A',
+                        },
+                        goldBronze: {
+                            100: '#FFFCEB',
+                            200: '#FEF6C3',
+                            500: '#D9A726',
+                        }
+                    },
+                    borderRadius: {
+                        'xl-cute': '1.25rem',
+                        '2xl-cute': '2rem',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Kosugi+Maru&family=Noto+Sans+TC:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Noto Sans TC', 'Kosugi Maru', sans-serif;
+            background-color: #E2D7BE;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #E7D5AA;
+            border-radius: 10px;
+        }
+
+        /* 可愛澎澎陰影效果 */
+        .bubble-shadow {
+            box-shadow: 0 8px 0px 0px #C5B592;
+        }
+        .btn-bubble {
+            box-shadow: 0 4px 0px 0px rgba(115, 86, 48, 0.2);
+            transition: all 0.1s ease;
+        }
+        .btn-bubble:active {
+            transform: translateY(3px);
+            box-shadow: 0 1px 0px 0px rgba(115, 86, 48, 0.2);
+        }
+        
+        /* 漂浮與搖晃動畫 */
+        @keyframes float {
+            0% { transform: translateY(0px) translateX(0px); }
+            50% { transform: translateY(-6px) translateX(4px); }
+            100% { transform: translateY(0px) translateX(0px); }
+        }
+        .floating-cloud {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        @keyframes sway {
+            0% { transform: rotate(0deg) translateY(0px); }
+            50% { transform: rotate(3deg) translateY(-2px); }
+            100% { transform: rotate(0deg) translateY(0px); }
+        }
+        .swaying-boat {
+            animation: sway 4s ease-in-out infinite;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-screen p-0 sm:p-4">
+
+    <!-- 手機外殼模擬容器 -->
+    <div class="relative w-full max-w-md h-[844px] sm:h-[812px] bg-cream-50 sm:rounded-[40px] shadow-2xl overflow-hidden border-8 border-wood-800/20 flex flex-col">
+        
+        <!-- 模擬手機系統狀態列 -->
+        <div class="px-6 pt-3 pb-2 flex justify-between items-center text-xs text-wood-700/40 select-none">
+            <span class="font-bold">10:15 ⛵ 🌊 🗡️</span>
+            <div class="flex items-center space-x-1.5">
+                <span>時空相對論 5G</span>
+                <span>100%🔋</span>
+            </div>
+        </div>
+
+        <header class="px-5 py-3 bg-cream-100 border-b-2 border-cream-200 flex items-center justify-between relative">
+            <div class="flex items-center space-x-2">
+                <!-- 帆船 Logo -->
+                <div class="w-10 h-10 bg-riverBlue-500 rounded-full flex items-center justify-center text-white text-xl shadow-inner font-black swaying-boat">
+                    ⛵
+                </div>
+                <div>
+                    <h1 class="text-base font-black text-wood-800 tracking-wide">刻舟求劍思辨小學堂</h1>
+                    <p class="text-[10px] text-riverBlue-700 font-bold flex items-center">
+                        <span class="inline-block w-2 h-2 rounded-full bg-riverBlue-500 mr-1 animate-pulse"></span>
+                        當前單元：呂氏春秋·察今
+                    </p>
+                </div>
+            </div>
+            
+            <!-- 幫助說明按鈕 -->
+            <button onclick="toggleHelpModal(true)" class="w-9 h-9 bg-riverBlue-50 hover:bg-riverBlue-100 border-2 border-riverBlue-500/20 text-riverBlue-600 rounded-full flex items-center justify-center font-bold text-lg btn-bubble">
+                ？
+            </button>
+            
+            <!-- 漂浮背景裝飾雲 -->
+            <div class="absolute right-16 top-1 floating-cloud opacity-25 pointer-events-none">
+                <svg class="w-8 h-5 text-riverBlue-500 fill-current" viewBox="0 0 24 16"><path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg>
+            </div>
+        </header>
+
+        <main class="flex-1 overflow-y-auto px-4 py-4 space-y-4 pb-20 relative">
+            
+            <!-- ================= TAB 1: 時空結構 ================= -->
+            <div id="page-structure" class="space-y-4 page-content">
+                <div class="bg-riverBlue-50 rounded-2xl-cute p-4 border-2 border-riverBlue-100 relative overflow-hidden">
+                    <span class="text-[10px] bg-riverBlue-600 text-white font-bold px-2 py-0.5 rounded-full">動態環境與靜態標記</span>
+                    <h2 class="text-base font-black text-wood-800 mt-2">混淆參照系的認知危機 🌪️</h2>
+                    <p class="text-xs text-wood-700 leading-relaxed">楚人企圖在移動的船身刻上記號，來尋找遺落在靜態河床上的寶劍。這不只是一場愚蠢的意外，更精確地揭示了「當世界已發生巨變，我們卻死守靜態教條」的體制悲劇。點擊展開看這場時空博弈的邏輯解構：</p>
+                </div>
+
+                <div class="space-y-3 relative pl-3 border-l-2 border-dashed border-riverBlue-500/30">
+                    
+                    <!-- 核心命題 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-riverBlue-600 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-topic')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-wood-800/10 cursor-pointer shadow-sm transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-riverBlue-600 bg-riverBlue-50 px-2 py-0.5 rounded">🎯 核心命題</span>
+                                <span id="card-topic-icon" class="text-xs text-wood-700/60">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-wood-800 mt-1.5">時移世易，法度當變：用舊方法解決新問題可行嗎？</p>
+                            <div id="card-topic-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-wood-800/10 text-xs text-wood-750 leading-relaxed">
+                                歷史和社會是不斷向前流動的（舟已行矣），治理國家的法度與觀念（船上的刻痕）必須隨之進行動態調整。若死守成法（而法不行），只會南轅北轍。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 前提一 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-goldBronze-500 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-premise1')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-wood-800/10 cursor-pointer shadow-sm transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-yellow-700 bg-yellow-50 px-2 py-0.5 rounded">💡 前提一：絕對空間坐標（劍）</span>
+                                <span id="card-premise1-icon" class="text-xs text-wood-700/60">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-wood-800 mt-1.5">寶劍墜入江底：位置鎖定於絕對參照系</p>
+                            <div id="card-premise1-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-wood-800/10 text-xs text-wood-750 leading-relaxed">
+                                <strong>物理事實定位：</strong><br>
+                                劍落入水中後，其物理座標已固定在江底（相對於地殼）。無論上方船隻如何移動，劍在江底的位置均不隨時間而產生位移。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 前提二 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-blue-500 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-premise2')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-wood-800/10 cursor-pointer shadow-sm transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-blue-600 bg-blue-50 px-2 py-0.5 rounded">💡 前提二：動態參照系位移（舟）</span>
+                                <span id="card-premise2-icon" class="text-xs text-wood-700/60">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-wood-800 mt-1.5">「舟已行矣」：載體與標記在持續移動</p>
+                            <div id="card-premise2-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-wood-800/10 text-xs text-wood-750 leading-relaxed">
+                                <strong>參照系運動：</strong><br>
+                                船隻在水流與風力作用下，載著刻上記號的木船舷在江面上向前移動。原本在時間 $t_0$ 與落水點重合的刻痕，在時間 $t_1$ 已產生了巨大的空間相對位移。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 認知混淆 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-purple-500 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-evidence')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-wood-800/10 cursor-pointer shadow-sm transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-0.5 rounded">⚔️ 認知交鋒：刻木求劍之謬</span>
+                                <span id="card-evidence-icon" class="text-xs text-wood-700/60">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-wood-800 mt-1.5">「從其所契者入水求劍」</p>
+                            <div id="card-evidence-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-wood-800/10 text-xs text-wood-750 leading-relaxed">
+                                <strong>邏輯死鎖：</strong><br>
+                                楚人誤將「船隻」這一動態的、相對的參照系，當作了絕對靜態的時空坐標。他在船停穩後，天真地以為只要沿著木板上的刻痕跳下去，就能找到對應的落劍點。
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 終極後果 -->
+                    <div class="relative">
+                        <div class="absolute -left-[19px] top-5 w-2.5 h-2.5 rounded-full bg-gray-600 border-2 border-cream-50"></div>
+                        <div onclick="toggleCard('card-conclusion')" class="bg-white hover:bg-cream-100/50 p-3.5 rounded-xl-cute border-2 border-wood-800/10 cursor-pointer shadow-sm transition-all">
+                            <div class="flex justify-between items-center">
+                                <span class="text-xs font-bold text-gray-700 bg-gray-50 px-2 py-0.5 rounded">🏁 最終思辨後果</span>
+                                <span id="card-conclusion-icon" class="text-xs text-wood-700/60">展開 ▾</span>
+                            </div>
+                            <p class="text-sm font-black text-wood-800 mt-1.5">「求劍若此，不亦惑乎」➔ 體制與觀念的集體滯後</p>
+                            <div id="card-conclusion-detail" class="hidden mt-3 pt-2.5 border-t border-dashed border-wood-800/10 text-xs text-wood-750 leading-relaxed">
+                                楚人一無所獲。這諷刺了不願隨時代演進進行法制與制度革新的保守派——在開展的新時代下，用僵死、過時的「祖宗之法」治理高度動態的社會，就如在移動的船身上尋求江底落下的寶劍一樣荒謬。
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- ================= TAB 2: 察今原文 ================= -->
+            <div id="page-core" class="hidden space-y-4 page-content">
+                
+                <!-- 刻舟求劍「時空參照系錯置」模型 -->
+                <div class="bg-riverBlue-50 p-4 rounded-2xl-cute border-2 border-riverBlue-100">
+                    <h3 class="text-xs font-bold text-riverBlue-800 tracking-wider text-center uppercase mb-3.5">🌊 刻舟求劍「時空坐標錯置」模型</h3>
+                    
+                    <div class="flex flex-col items-center space-y-2">
+                        <!-- 第一階段 -->
+                        <div class="bg-white border-2 border-wood-800/10 p-3 rounded-xl-cute text-center max-w-[280px] w-full">
+                            <div class="text-[9px] text-riverBlue-600 font-bold block">1. 初始狀態（時間 $t_0$）</div>
+                            <span class="text-xs font-black text-wood-800">劍墜入江 ➔ 於舟舷「刻木契之」🗡️</span>
+                        </div>
+                        
+                        <!-- 位移箭頭 -->
+                        <svg class="w-6 h-6 text-riverBlue-500 fill-current animate-bounce" viewBox="0 0 24 24"><path d="M19 10.5V13h-4.18l2.59 2.59L15.65 17 12 13.35 8.35 17l-1.76-1.76L9.18 13H5v-2.5h4.18L6.59 7.91l1.76-1.76L12 9.79l3.65-3.64 1.76 1.76L14.82 10.5H19z"/></svg>
+
+                        <!-- 參照系分離 -->
+                        <div class="bg-white border-2 border-wood-800/10 p-3 rounded-xl-cute text-center max-w-[280px] w-full font-bold">
+                            <span class="text-[9px] text-yellow-700 block">2. 參照系分離（時間 $t_1$）</span>
+                            <div class="flex justify-around text-[10px] mt-1">
+                                <span class="bg-riverBlue-100 px-1.5 py-0.5 rounded text-riverBlue-700">舟自行（動態位移）⛵</span>
+                                <span class="bg-yellow-100 px-1.5 py-0.5 rounded text-yellow-800">劍不行（定於江底）💎</span>
+                            </div>
+                        </div>
+
+                        <!-- 下降箭頭 -->
+                        <svg class="w-6 h-6 text-riverBlue-500 fill-current" viewBox="0 0 24 24"><path d="M19 10.5V13h-4.18l2.59 2.59L15.65 17 12 13.35 8.35 17l-1.76-1.76L9.18 13H5v-2.5h4.18L6.59 7.91l1.76-1.76L12 9.79l3.65-3.64 1.76 1.76L14.82 10.5H19z"/></svg>
+
+                        <!-- 錯誤定位 -->
+                        <div class="bg-white border-2 border-wood-800/10 p-2.5 rounded-xl-cute max-w-[280px] w-full text-center space-y-1.5 font-bold">
+                            <span class="text-[9px] text-wood-600 block">3. 錯誤打撈（時間 $t_2$）</span>
+                            <div class="text-[10px] text-left space-y-1 px-1">
+                                <div class="flex justify-between"><span class="text-red-600">船已靠岸 (舟止)</span> <span class="text-gray-400">➔ 刻痕隨舟前移</span></div>
+                                <div class="flex justify-between"><span class="text-purple-600">依刻痕求劍</span> <span class="text-red-500 font-black">➔ 空間落差百米 ❌</span></div>
+                            </div>
+                        </div>
+
+                        <!-- 核心哲理 -->
+                        <div class="bg-wood-800 text-white px-4 py-2 rounded-xl-cute text-center max-w-[280px] w-full shadow-sm mt-1 font-bold">
+                            <span class="text-[9px] text-cream-200 block">🔒 呂氏春秋·察今之警示</span>
+                            <span class="text-xs">以故法嘗國 ➔ 如同刻舟求劍！</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl-cute border-2 border-wood-800/10 p-4 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="text-[10px] bg-riverBlue-100 text-riverBlue-700 font-bold px-2 py-0.5 rounded">📜 《呂氏春秋·察今》選段</span>
+                        <span class="text-[10px] text-wood-700/50 font-bold">💡 點擊虛線字看時空剖析</span>
+                    </div>
+
+                    <!-- 古文原文 -->
+                    <div class="text-wood-850 text-sm leading-8 font-serif tracking-wide text-justify">
+                        楚人有涉江者，其劍自舟墜於水，
+                        <span onclick="showTranslation('遽契其舟', '立刻、急忙在船身刻上標記。這展現了個體企圖在「不穩定、變動的載體（船）」上，建立「恆常的、靜態的制度標記（刻痕）」，來固定轉瞬即逝之客觀真相的幼稚嘗試。')" class="underline decoration-wavy decoration-riverBlue-500 font-black cursor-pointer text-riverBlue-700 bg-riverBlue-100/35 px-1 rounded hover:bg-riverBlue-100">遽契其舟</span>
+                        ，曰：「是吾劍之所從墜。」舟止，從其所契者入水求劍。<br>
+                        <span onclick="showTranslation('舟已行矣，而劍不行', '船隻已經在流水和人力的推動下向前滑行了極大距離，然而遺落在江底的劍卻停在原處。這指出了「動態的參照系（船）」與「靜態的坐標系（江底）」發生的嚴重偏離。')" class="underline decoration-wavy decoration-goldBronze-500 font-black cursor-pointer text-yellow-700 bg-yellow-100/35 px-1 rounded hover:bg-yellow-200">舟已行矣，而劍不行</span>
+                        ，求劍若此，
+                        <span onclick="showTranslation('不亦惑乎', '這不是太糊塗、太荒唐了嗎？《察今》借此大力批判戰國末期死守古老宗法制度（如周禮）而不願意適應新時代變化的保守統治者。')" class="underline decoration-wavy decoration-gray-500 font-black cursor-pointer text-gray-700 bg-gray-100/35 px-1 rounded hover:bg-gray-200">不亦惑乎</span>
+                        ！
+                    </div>
+
+                    <!-- 互動翻譯解說面板 -->
+                    <div id="translation-card" class="hidden mt-4 p-3 bg-cream-100 border-2 border-dashed border-riverBlue-500/30 rounded-xl-cute transition-all">
+                        <div class="flex justify-between items-center mb-1">
+                            <span id="trans-word" class="text-xs font-black text-riverBlue-700">字詞：</span>
+                            <button onclick="closeTranslation()" class="text-xs text-wood-700/50 hover:text-wood-900">關閉 ✕</button>
+                        </div>
+                        <p id="trans-text" class="text-xs text-wood-800 leading-relaxed font-bold">載入中...</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- ================= TAB 3: 邏輯謬誤 ================= -->
+            <div id="page-tools" class="hidden space-y-4 page-content">
+                
+                <!-- 邏輯謬誤檢測機 -->
+                <div class="bg-white rounded-2xl-cute border-2 border-wood-800/10 p-4 shadow-sm">
+                    <div class="flex items-center space-x-2 mb-3">
+                        <span class="text-xl">🤖</span>
+                        <h3 class="text-sm font-black text-wood-800">刻舟求劍思維謬誤檢測機</h3>
+                    </div>
+                    <p class="text-xs text-wood-700 mb-3">當我們混淆了「相對變量」與「絕對事實」，或死守不合時宜的過去經驗時，會陷入哪些大腦認知偏誤？點擊診斷：</p>
+                    
+                    <!-- 謬誤選項 -->
+                    <div class="space-y-2">
+                        <button onclick="detectFallacy(1)" class="w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-riverBlue-50 border border-wood-800/10 rounded-lg font-bold text-wood-800 flex justify-between items-center transition-all">
+                            <span>💬 「三十年前我爸就是靠著在街頭發實體傳單發家致富的。你現在要開網店，不發傳單絕對不會成功！」</span>
+                            <span class="text-wood-750">分析 ➔</span>
+                        </button>
+                        <button onclick="detectFallacy(2)" class="w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-riverBlue-50 border border-wood-800/10 rounded-lg font-bold text-wood-800 flex justify-between items-center transition-all">
+                            <span>💬 「我們公司的這套硬體維修管理手冊是十年前訂立的完美標準，就算現在全部升級成雲端，也絕對不准改動手冊！」</span>
+                            <span class="text-wood-750">分析 ➔</span>
+                        </button>
+                        <button onclick="detectFallacy(3)" class="w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-riverBlue-50 border border-wood-800/10 rounded-lg font-bold text-wood-800 flex justify-between items-center transition-all">
+                            <span>💬 「這份地圖是十年前畫的，就算聽説前方的河流已經改道、建了新橋，我也只願意依照地圖的原樣去開！」</span>
+                            <span class="text-wood-750">分析 ➔</span>
+                        </button>
+                    </div>
+
+                    <!-- 謬誤分析面板 -->
+                    <div id="fallacy-result" class="hidden mt-4 p-3.5 bg-riverBlue-50 rounded-xl-cute border-2 border-riverBlue-500/20">
+                        <h4 id="fallacy-title" class="text-xs font-black text-riverBlue-700">檢測結果：</h4>
+                        <p id="fallacy-desc" class="text-xs text-wood-800 mt-1.5 leading-relaxed font-bold">說明...</p>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-2xl-cute border-2 border-wood-800/10 p-4 shadow-sm">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl">🏆</span>
+                            <h3 class="text-sm font-black text-wood-800">呂氏春秋大政治挑戰賽</h3>
+                        </div>
+                        <span class="text-[10px] bg-riverBlue-600 text-white font-extrabold px-1.5 py-0.5 rounded-full">+15 積分</span>
+                    </div>
+                    
+                    <p class="text-xs font-bold text-wood-850 mb-3">【思辨題】《呂氏春秋·察今》藉由「楚人刻舟求劍」的故事，最本質上想論證的政治與哲學道理是：</p>
+                    
+                    <!-- 選項 -->
+                    <div class="space-y-2">
+                        <button onclick="answerQuiz(this, false)" class="quiz-option w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-cream-200/50 border border-wood-800/10 rounded-lg font-bold text-wood-800 transition-all">
+                            A) 航行安全指南：警告出門涉江的旅客，在行船時應當妥善保管兵器，防止沉重金屬落入水中無法打撈。
+                        </button>
+                        <button onclick="answerQuiz(this, true)" class="quiz-option w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-cream-200/50 border border-wood-800/10 rounded-lg font-bold text-wood-800 transition-all">
+                            B) 「時移世易，變法宜當」之必要：時代形勢（舟）已經向前推移發展，若國家治理的法治（刻痕）死守古老宗禮成法而不肯適應變革，就如同楚人在船舷刻痕下尋找掉入江底的劍，愚昧且注定失敗。
+                        </button>
+                        <button onclick="answerQuiz(this, false)" class="quiz-option w-full text-left p-2.5 text-xs bg-cream-100 hover:bg-cream-200/50 border border-wood-800/10 rounded-lg font-bold text-wood-800 transition-all">
+                            C) 相對論物理模型：為了教導先秦人民如何正確理解相對參照系與絕對空間坐標，以進行河流水位測量。
+                        </button>
+                    </div>
+
+                    <div id="quiz-feedback" class="hidden mt-3 text-xs font-bold text-center"></div>
+                </div>
+
+            </div>
+
+            <!-- ================= TAB 4: 我的筆記 ================= -->
+            <div id="page-notes" class="hidden space-y-4 page-content">
+                
+                <!-- 筆記編輯器 -->
+                <div class="bg-white rounded-2xl-cute border-2 border-wood-800/10 p-4 shadow-sm">
+                    <div class="flex justify-between items-center mb-3">
+                        <div class="flex items-center space-x-2">
+                            <span class="text-xl">✍️</span>
+                            <h3 class="text-sm font-black text-wood-800">動態思維與變革筆記</h3>
+                        </div>
+                        <span class="text-[10px] text-wood-700/40">自動存檔</span>
+                    </div>
+
+                    <!-- 筆記標籤按鈕 -->
+                    <div class="flex space-x-2 mb-3 overflow-x-auto py-1">
+                        <span class="text-xs text-wood-700/60 self-center font-bold shrink-0">蓋上印章:</span>
+                        <button onclick="addStamp('🛡️ 變法宜當')" class="bg-riverBlue-100 hover:bg-riverBlue-200 text-riverBlue-800 text-xs px-2.5 py-1 rounded-full font-bold btn-bubble shrink-0">🛡️ 變法宜當</button>
+                        <button onclick="addStamp('🧠 動態參照')" class="bg-yellow-100 hover:bg-yellow-200 text-yellow-850 text-xs px-2.5 py-1 rounded-full font-bold btn-bubble shrink-0">🧠 動態參照</button>
+                    </div>
+
+                    <textarea id="note-input" rows="4" class="w-full p-3 bg-cream-100 border-2 border-dashed border-wood-800/20 rounded-xl-cute text-xs text-wood-800 focus:outline-none focus:border-riverBlue-500 font-bold" placeholder="在此記下您對「刻舟求劍、時變與體制改革、打破經驗主義慣性」等當代社會與個人觀念滯後現象的思辨啟迪吧..."></textarea>
+                    
+                    <button onclick="saveNote()" class="mt-3 w-full py-2.5 bg-riverBlue-600 hover:bg-riverBlue-700 text-white font-black text-xs rounded-xl-cute btn-bubble">
+                        寫入思辨竹簡 💾
+                    </button>
+                </div>
+
+                <!-- 已存筆記列表 -->
+                <div class="space-y-3">
+                    <h3 class="text-xs font-black text-wood-700 px-1">🗂 歷史竹簡歸檔</h3>
+                    <div id="notes-list" class="space-y-2">
+                        <!-- 系統預設經典筆記 -->
+                        <div class="bg-riverBlue-50 p-3.5 rounded-xl-cute border border-riverBlue-200 relative overflow-hidden">
+                            <div class="absolute right-2 top-2 text-[10px] bg-riverBlue-200 text-riverBlue-900 px-1.5 py-0.5 rounded-full font-black">🛡️ 變法宜當</div>
+                            <p class="text-xs text-wood-800 font-bold leading-relaxed mt-2">
+                                呂不韋在《呂氏春秋·察今》中寫下的「刻舟求劍」，從現代管理學與組織行為學來看，直指「組織慣性（Organizational Inertia）」與「教條滯後效應」。船隻承載著我們和船舷的記號不斷向前（社會和技術形勢在持續迭代），而我們往往因為不願意承擔改變的風險，仍固執地在早已失效的舊位置去尋求目標。正如著名思想家法蘭西斯·培根所說：「若不嘗試新的補救辦法，就得準備迎接新的災難，因為時間是最大的創新者。」這則寓言提醒我們：不能用昨天的地圖，導航明天的旅程。
+                            </p>
+                            <span class="block text-[10px] text-wood-700/40 mt-2">導師推薦筆記庫</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+        </main>
+
+        <!-- 幫助說明彈窗 -->
+        <div id="help-modal" class="hidden absolute inset-0 bg-wood-900/50 backdrop-blur-sm z-30 flex justify-center items-center p-6">
+            <div class="bg-white w-full max-w-xs rounded-3xl-cute border-4 border-riverBlue-200 p-5 shadow-2xl relative">
+                <button onclick="toggleHelpModal(false)" class="absolute right-4 top-4 w-7 h-7 bg-cream-100 text-wood-800 rounded-full font-bold text-xs flex items-center justify-center border hover:bg-cream-200">✕</button>
+                
+                <div class="text-center space-y-3 mt-2">
+                    <span class="text-4xl">⛵🌊🗡️</span>
+                    <h3 class="text-base font-black text-wood-900">刻舟求劍思辨指南</h3>
+                    <p class="text-xs text-wood-700 leading-relaxed font-bold">
+                        歡迎來到與時俱進的思辨小課堂！我們將透過《呂氏春秋》這部政治哲學巨著，探究如何打破因循守舊的靜態認知偏誤：
+                    </p>
+                    <ul class="text-left text-xs text-wood-750 space-y-1.5 list-disc list-inside bg-cream-100 p-3 rounded-xl-cute border border-cream-200 font-bold">
+                        <li>在「時空結構」中釐清絕對靜態座標與動態參照系的內在對立。</li>
+                        <li>點擊「察今原文」看呂不韋如何妙喻「以故法嘗國」的荒謬。</li>
+                        <li>用「邏輯謬誤」診斷當代社會各行各業中類似的「刻舟行為」。</li>
+                        <li>在挑戰賽中領悟先秦法治改革家對打破教條的哲學實踐。</li>
+                    </ul>
+                    <button onclick="toggleHelpModal(false)" class="w-full py-2 bg-riverBlue-600 hover:bg-riverBlue-700 text-white font-black text-xs rounded-xl-cute btn-bubble">
+                        開啟智慧探索！
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 自訂 Toast 提示框 -->
+        <div id="custom-toast" class="hidden absolute top-16 left-1/2 transform -translate-x-1/2 bg-wood-900/95 text-white px-4 py-2 rounded-full text-xs font-bold shadow-lg z-50 flex items-center space-x-1 transition-all duration-300">
+            <span id="toast-icon">✨</span>
+            <span id="toast-msg">已儲存！</span>
+        </div>
+
+        <!-- 手機版底部導航列 -->
+        <nav class="absolute bottom-0 left-0 right-0 bg-white/95 backdrop-blur-md border-t-2 border-cream-200 py-2.5 px-4 flex justify-around items-center z-20">
+            <!-- Tab 1: 結構 -->
+            <button onclick="switchTab('structure')" id="nav-structure" class="nav-btn flex flex-col items-center space-y-0.5 text-riverBlue-600 font-black">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.53c-.26-.81-1-1.4-1.9-1.4h-1v-3c0-.55-.45-1-1-1h-6v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.4z"/></svg>
+                <span class="text-[10px]">時空結構</span>
+            </button>
+
+            <!-- Tab 2: 核心 -->
+            <button onclick="switchTab('core')" id="nav-core" class="nav-btn flex flex-col items-center space-y-0.5 text-wood-700/40 font-bold hover:text-riverBlue-600">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M21 5c-1.11-.35-2.33-.5-3.5-.5-1.95 0-4.05.4-5.5 1.5-1.45-1.1-3.55-1.5-5.5-1.5S2.45 4.9 1 6v14.65c0 .25.25.5.5.5.1 0 .15-.05.25-.05C3.1 20.45 5.05 20 6.5 20c1.95 0 4.05.4 5.5 1.5 1.35-.85 3.1-1.5 5.5-1.5 1.65 0 3.35.3 4.75 1.05.1.05.15.05.25.05.25 0 .5-.25.5-.5V6c-.6-.45-1.35-.75-2-1zM3 18.5V7c1.1-.35 2.3-.5 3.5-.5 1.35 0 2.8.25 4 .75v11.5c-1.2-.5-2.65-.75-4-.75-1.2 0-2.4.15-3.5.5zm18 0c-1.1-.35-2.3-.5-3.5-.5-1.35 0-2.8.25-4 .75V7.25c1.2-.5 2.65-.75 4-.75 1.2 0 2.4.15 3.5.5v11.5z"/></svg>
+                <span class="text-[10px]">察今原文</span>
+            </button>
+
+            <!-- Tab 3: 工具 -->
+            <button onclick="switchTab('tools')" id="nav-tools" class="nav-btn flex flex-col items-center space-y-0.5 text-wood-700/40 font-bold hover:text-riverBlue-600">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 17h-2v-2h2v2zm2.07-7.75l-.9.92C13.45 12.9 13 13.5 13 15h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H7c0-2.76 2.24-5 5-5s5 2.24 5 5c0 1.04-.42 1.99-1.07 2.75z"/></svg>
+                <span class="text-[10px]">邏輯謬誤</span>
+            </button>
+
+            <!-- Tab 4: 筆記 -->
+            <button onclick="switchTab('notes')" id="nav-notes" class="nav-btn flex flex-col items-center space-y-0.5 text-wood-700/40 font-bold hover:text-riverBlue-600">
+                <svg class="w-6 h-6 fill-current" viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+                <span class="text-[10px]">思辨筆記</span>
+            </button>
+        </nav>
+
+    </div>
+
+    <!-- 邏輯與互動腳本 -->
+    <script>
+        // 1. Tab 分頁切換功能
+        function switchTab(tabId) {
+            // 隱藏所有內容區
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+            // 顯示當前選中的內容區
+            document.getElementById(`page-${tabId}`).classList.remove('hidden');
+
+            // 重置所有導航按鈕樣式
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('text-riverBlue-600', 'font-black');
+                btn.classList.add('text-wood-700/40', 'font-bold');
+            });
+            
+            // 激活選中按鈕
+            const activeNav = document.getElementById(`nav-${tabId}`);
+            activeNav.classList.remove('text-wood-700/40', 'font-bold');
+            activeNav.classList.add('text-riverBlue-600', 'font-black');
+        }
+
+        // 2. 卡片摺疊展開
+        function toggleCard(cardId) {
+            const detail = document.getElementById(`${cardId}-detail`);
+            const icon = document.getElementById(`${cardId}-icon`);
+            if (detail.classList.contains('hidden')) {
+                detail.classList.remove('hidden');
+                icon.innerText = '收起 ▴';
+            } else {
+                detail.classList.add('hidden');
+                icon.innerText = '展開 ▾';
+            }
+        }
+
+        // 3. 古文解說面板顯示
+        function showTranslation(word, text) {
+            const card = document.getElementById('translation-card');
+            const transWord = document.getElementById('trans-word');
+            const transText = document.getElementById('trans-text');
+            
+            transWord.innerText = `💡 深度剖析：【${word}】`;
+            transText.innerText = text;
+            card.classList.remove('hidden');
+        }
+
+        // 關閉古文解說
+        function closeTranslation() {
+            document.getElementById('translation-card').classList.add('hidden');
+        }
+
+        // 4. 邏輯謬誤檢測機診斷
+        function detectFallacy(type) {
+            const resultBox = document.getElementById('fallacy-result');
+            const title = document.getElementById('fallacy-title');
+            const desc = document.getElementById('fallacy-desc');
+
+            resultBox.classList.remove('hidden');
+
+            if (type === 1) {
+                title.innerText = '🤖 診斷：靜態時空思維謬誤 (Static-Time Fallacy)';
+                desc.innerText = '這犯了經典的刻舟求劍錯誤。三十年前的經濟環境與市場載體（水下寶劍在 t0 的坐標）與當今完全不同（船隻已行駛至 t1 的相對位置）。不依據新時代的變量而盲目依附過去的舊經驗硬性套用，忽略了外部市場參照系已經發生了徹底位移，是典型的認知刻板。';
+            } else if (type === 2) {
+                title.innerText = '🤖 診斷：訴諸不當傳統與制度慣性 (Anachronistic Fallacy)';
+                desc.innerText = '因為規章制度在十年前是「完美的標記」，所以不論載體和技術如何改變都拒絕升級。這忽略了組織與產品在動態前行（舟已行矣）的事實。死守一成不變的教條化標籤去強行尋求問題的解決（求劍），勢必導致系統僵化與效能崩潰。';
+            } else if (type === 3) {
+                title.innerText = '🤖 診斷：混淆變量與參照物偏誤 (Ignoring Frame-of-Reference Change)';
+                desc.innerText = '這完全是現實中物理坐標失調的體現。地圖是一成不變的記號（刻痕），而實際的世界道路系統是動態演進的。在明確已知環境變量（河流改道、新橋興建）發生改变後，依然拒絕修正自己所依賴的參照體系，註定無法找到終點。';
+            }
+        }
+
+        // 5. 互動小挑戰答題判定
+        let quizAnswered = false;
+        function answerQuiz(btn, isCorrect) {
+            if (quizAnswered) return;
+
+            const feedback = document.getElementById('quiz-feedback');
+            
+            document.querySelectorAll('.quiz-option').forEach(opt => {
+                opt.classList.add('opacity-50');
+            });
+            btn.classList.remove('opacity-50');
+
+            if (isCorrect) {
+                btn.classList.remove('bg-cream-100');
+                btn.classList.add('bg-mint-200', 'border-mint-500');
+                feedback.innerHTML = '🎉 政治哲學深度洞察完全正確！<br><span class="text-[11px] font-normal text-wood-800">《呂氏春秋·察今》是一篇深刻倡導「法制應因時制宜而變」的政治論文。呂不韋以極其幽默且驚悚的「刻舟」場景，精確抨擊了那些抱殘守缺的儒家保守分子——社會時代的船已經向前行駛了，若執政者固守周朝古禮治理變局，無異於刻舟求劍。</span>';
+                feedback.className = 'mt-3 text-xs font-bold text-mint-750 block';
+                showToast('✨ 挑戰成功！獲得 15 積分！');
+            } else {
+                btn.classList.remove('bg-cream-100');
+                btn.classList.add('bg-red-100', 'border-red-500');
+                feedback.innerHTML = '❌ 哎呀，分析偏離了歷史與思想脈絡！<br><span class="text-[11px] font-normal text-wood-800">提示：如果《呂氏春秋》只是寫旅行指南或純物理科普，它就不會成為秦國統一前夕的核心政治參考綱領了。請再想想背後的政治改革用意。</span>';
+                feedback.className = 'mt-3 text-xs font-bold text-red-700 block';
+                showToast('😢 答錯了，請再想想！');
+            }
+            quizAnswered = true;
+        }
+
+        // 6. 蓋上筆記印章
+        function addStamp(stampText) {
+            const input = document.getElementById('note-input');
+            input.value = `[${stampText}] ` + input.value;
+            input.focus();
+            showToast(`已貼上「${stampText}」標籤！`);
+        }
+
+        // 7. 保存自訂筆記
+        function saveNote() {
+            const input = document.getElementById('note-input');
+            const text = input.value.trim();
+            if (!text) {
+                showToast('❌ 請寫一點內容再存檔喔！');
+                return;
+            }
+
+            const notesList = document.getElementById('notes-list');
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+            const bgClasses = ['bg-mint-100/60', 'bg-riverBlue-100/60', 'bg-yellow-50'];
+            const randomBg = bgClasses[Math.floor(Math.random() * bgClasses.length)];
+
+            const noteNode = document.createElement('div');
+            noteNode.className = `${randomBg} p-3.5 rounded-xl-cute border border-wood-800/10 relative overflow-hidden transition-all duration-300`;
+            noteNode.innerHTML = `
+                <p class="text-xs text-wood-800 font-bold leading-relaxed">${text}</p>
+                <span class="block text-[10px] text-wood-700/40 mt-2">創建於 ${timeStr}</span>
+            `;
+
+            notesList.insertBefore(noteNode, notesList.firstChild);
+            input.value = '';
+            showToast('💾 筆記已寫入竹簡！');
+        }
+
+        // 8. 幫助說明的模態框開關
+        function toggleHelpModal(show) {
+            const modal = document.getElementById('help-modal');
+            if (show) {
+                modal.classList.remove('hidden');
+            } else {
+                modal.classList.add('hidden');
+            }
+        }
+
+        // 9. 自訂彈窗 Toast 提示
+        function showToast(message) {
+            const toast = document.getElementById('custom-toast');
+            const msgSpan = document.getElementById('toast-msg');
+            msgSpan.innerText = message;
+            
+            toast.classList.remove('hidden');
+            toast.style.opacity = '1';
+            
+            setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+    </script>
+</body>
+</html>
